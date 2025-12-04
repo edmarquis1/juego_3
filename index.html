@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎮 Número Correcto</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #e3f2fd 0%, #f3e5f5 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #7b1fa2;
+            width: 100%;
+            max-width: 800px;
+        }
+        
+        .header h1 {
+            font-size: clamp(2rem, 6vw, 3rem);
+            margin-bottom: 10px;
+            text-shadow: 3px 3px 0px #e1bee7;
+            background: linear-gradient(135deg, #7b1fa2, #4a148c);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .header p {
+            font-size: clamp(1.1rem, 3vw, 1.3rem);
+            color: #8e24aa;
+            background-color: rgba(255, 255, 255, 0.9);
+            padding: 10px 20px;
+            border-radius: 25px;
+            display: inline-block;
+            box-shadow: 0 4px 0 #e1bee7;
+        }
+        
+        .level-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            justify-content: center;
+            width: 100%;
+            max-width: 800px;
+        }
+        
+        .level-btn {
+            padding: 15px 20px;
+            background: linear-gradient(135deg, #ab47bc, #8e24aa);
+            border: none;
+            border-radius: 30px;
+            font-size: clamp(1.1rem, 3vw, 1.3rem);
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 6px 0 #6a1b9a;
+            flex: 1;
+            min-width: 120px;
+            max-width: 170px;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .level-btn:hover, .level-btn:active {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 0 #6a1b9a;
+        }
+        
+        .level-btn.active {
+            background: linear-gradient(135deg, #7b1fa2, #4a148c);
+            box-shadow: 0 6px 0 #4a148c;
+        }
+        
+        .collection-container {
+            width: 100%;
+            max-width: 800px;
+            background: linear-gradient(135deg, #ffffff, #f3e5f5);
+            border-radius: 30px;
+            box-shadow: 0 12px 25px rgba(123, 31, 162, 0.3);
+            margin-bottom: 30px;
+            padding: 35px;
+            text-align: center;
+            border: 6px solid #e1bee7;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .collection-container::before {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.4) 0%, transparent 70%);
+            animation: sparkle 4s linear infinite;
+        }
+        
+        @keyframes sparkle {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .collection-title {
+            font-size: clamp(1.4rem, 4vw, 1.8rem);
+            margin-bottom: 30px;
+            color: #7b1fa2;
+            background: white;
+            padding: 12px 25px;
+            border-radius: 25px;
+            display: inline-block;
+            box-shadow: 0 4px 0 #e1bee7;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .collection-items {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            min-height: 150px;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .collection-item {
+            font-size: 4rem;
+            filter: drop-shadow(3px 3px 2px rgba(0,0,0,0.2));
+            animation: float 3s ease-in-out infinite;
+            transform-origin: center;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) scale(1) rotate(0deg); }
+            33% { transform: translateY(-15px) scale(1.1) rotate(5deg); }
+            66% { transform: translateY(5px) scale(0.95) rotate(-3deg); }
+        }
+        
+        .numbers-container {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            width: 100%;
+            max-width: 800px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .number-option {
+            cursor: pointer;
+            transition: all 0.3s;
+            user-select: none;
+            touch-action: none;
+            position: relative;
+            background: linear-gradient(135deg, #ffffff, #e8eaf6);
+            padding: 30px;
+            border-radius: 25px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+            border: 5px solid #5c6bc0;
+            min-width: 120px;
+            min-height: 120px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .number-option:hover {
+            transform: scale(1.1);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+        }
+        
+        .number-option:active {
+            transform: scale(0.95);
+        }
+        
+        .number {
+            font-size: 4.5rem;
+            font-weight: bold;
+            color: #3949ab;
+            text-shadow: 2px 2px 0px #c5cae9;
+        }
+        
+        .feedback {
+            margin-top: 20px;
+            font-size: clamp(1.3rem, 4vw, 1.8rem);
+            font-weight: bold;
+            color: #7b1fa2;
+            text-align: center;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            max-width: 800px;
+            padding: 0 20px;
+            background: linear-gradient(135deg, #ffffff, #f3e5f5);
+            border-radius: 25px;
+            padding: 20px;
+            box-shadow: 0 6px 0 #e1bee7;
+            transition: all 0.3s;
+        }
+        
+        .success {
+            color: #43a047;
+            background: linear-gradient(135deg, #ffffff, #e8f5e9);
+            animation: celebrate 0.5s ease-in-out;
+        }
+        
+        .error {
+            color: #e53935;
+            background: linear-gradient(135deg, #ffffff, #ffebee);
+            animation: shake 0.5s ease-in-out;
+        }
+        
+        @keyframes celebrate {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+        
+        .reset-btn {
+            padding: 18px 35px;
+            background: linear-gradient(135deg, #7b1fa2, #4a148c);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            font-size: clamp(1.1rem, 3vw, 1.3rem);
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s;
+            box-shadow: 0 6px 0 #4a148c;
+            width: 100%;
+            max-width: 250px;
+            font-weight: bold;
+        }
+        
+        .reset-btn:hover, .reset-btn:active {
+            transform: translateY(-3px);
+            box-shadow: 0 9px 0 #4a148c;
+        }
+        
+        /* Instrucciones para móviles */
+        .mobile-instructions {
+            display: none;
+            text-align: center;
+            margin-top: 15px;
+            font-size: 1rem;
+            color: #8e24aa;
+            background: white;
+            padding: 12px 20px;
+            border-radius: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 0 #e1bee7;
+        }
+        
+        @media (max-width: 767px) {
+            .mobile-instructions {
+                display: block;
+            }
+            
+            .numbers-container {
+                gap: 20px;
+            }
+            
+            .number-option {
+                padding: 25px;
+                min-width: 100px;
+                min-height: 100px;
+            }
+            
+            .number {
+                font-size: 3.5rem;
+            }
+            
+            .collection-item {
+                font-size: 3rem;
+            }
+            
+            .collection-container {
+                padding: 25px;
+            }
+        }
+        
+        /* Efectos de celebración */
+        .celebration {
+            position: fixed;
+            font-size: 2rem;
+            opacity: 0;
+            animation: celebration-pop 2s ease-out forwards;
+            z-index: 1000;
+            pointer-events: none;
+        }
+        
+        @keyframes celebration-pop {
+            0% {
+                transform: translateY(0) scale(0.5);
+                opacity: 1;
+            }
+            50% {
+                transform: translateY(-100px) scale(1.2);
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(-200px) scale(1.5);
+                opacity: 0;
+            }
+        }
+        
+        /* Efecto de pulso para números correctos */
+        @keyframes pulse-glow {
+            0% { 
+                box-shadow: 0 0 0 0 rgba(76, 175, 80, 0.7);
+                transform: scale(1);
+            }
+            70% { 
+                box-shadow: 0 0 0 20px rgba(76, 175, 80, 0);
+                transform: scale(1.05);
+            }
+            100% { 
+                box-shadow: 0 0 0 0 rgba(76, 175, 80, 0);
+                transform: scale(1);
+            }
+        }
+        
+        .correct-pulse {
+            animation: pulse-glow 1s ease-in-out;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🎮 Número Correcto</h1>
+        <p>Mira cuántos objetos hay y toca el número que representa esa cantidad</p>
+    </div>
+    
+    <div class="level-selector">
+        <button class="level-btn active" data-level="1">Nivel 1 (1-5)</button>
+        <button class="level-btn" data-level="2">Nivel 2 (1-10)</button>
+        <button class="level-btn" data-level="3">Nivel 3 (1-15)</button>
+    </div>
+    
+    <div class="collection-container">
+        <div class="collection-title">¿Cuántos objetos hay?</div>
+        <div class="collection-items" id="collection-items">
+            <!-- Los objetos se agregarán aquí con JavaScript -->
+        </div>
+    </div>
+    
+    <div class="mobile-instructions">
+        👆 Toca el número correcto
+    </div>
+    
+    <div class="numbers-container" id="numbers-container">
+        <!-- Los números se agregarán aquí con JavaScript -->
+    </div>
+    
+    <div class="feedback" id="feedback">
+        ¡Cuenta los objetos y elige el número correcto!
+    </div>
+    
+    <button class="reset-btn" id="reset-btn">🔄 Jugar de nuevo</button>
+    
+    <script>
+        // Variables del juego
+        let currentLevel = 1;
+        let targetCount = 0;
+        let correctNumberIndex = 0;
+        
+        // Elementos DOM
+        const collectionItems = document.getElementById('collection-items');
+        const numbersContainer = document.getElementById('numbers-container');
+        const feedback = document.getElementById('feedback');
+        const resetBtn = document.getElementById('reset-btn');
+        const levelButtons = document.querySelectorAll('.level-btn');
+        
+        // Diferentes sets de emojis para variedad
+        const emojiSets = [
+            ['🎈', '⭐', '🎀', '❤️', '✨'], // Globos y estrellas
+            ['🐶', '🐱', '🐭', '🐹', '🐰'], // Animales
+            ['🍎', '🍌', '🍒', '🍓', '🍉'], // Frutas
+            ['🚗', '🚕', '🚙', '🚌', '🚎'], // Vehículos
+            ['🌺', '🌸', '💐', '🌷', '🌹']  // Flores
+        ];
+        
+        // Inicializar el juego
+        function initGame() {
+            // Limpiar áreas
+            collectionItems.innerHTML = '';
+            numbersContainer.innerHTML = '';
+            feedback.textContent = '¡Cuenta los objetos y elige el número correcto!';
+            feedback.classList.remove('success', 'error');
+            
+            // Determinar cantidad objetivo según nivel
+            switch(currentLevel) {
+                case 1:
+                    targetCount = Math.floor(Math.random() * 5) + 1; // 1-5
+                    break;
+                case 2:
+                    targetCount = Math.floor(Math.random() * 10) + 1; // 1-10
+                    break;
+                case 3:
+                    targetCount = Math.floor(Math.random() * 15) + 1; // 1-15
+                    break;
+            }
+            
+            // Determinar cuál número será la correcta (0, 1 o 2)
+            correctNumberIndex = Math.floor(Math.random() * 3);
+            
+            // Seleccionar un set de emojis aleatorio
+            const selectedEmojiSet = emojiSets[Math.floor(Math.random() * emojiSets.length)];
+            
+            // Crear colección de objetos
+            createCollection(targetCount, selectedEmojiSet);
+            
+            // Crear opciones de números
+            createNumberOptions();
+            
+            // Actualizar interfaz
+            updateUI();
+        }
+        
+        // Crear la colección de objetos
+        function createCollection(count, emojiSet) {
+            for (let i = 0; i < count; i++) {
+                const item = document.createElement('div');
+                item.className = 'collection-item';
+                item.textContent = emojiSet[i % emojiSet.length];
+                item.style.animationDelay = `${i * 0.2}s`;
+                collectionItems.appendChild(item);
+            }
+        }
+        
+        // Crear las opciones de números
+        function createNumberOptions() {
+            for (let i = 0; i < 3; i++) {
+                const numberOption = document.createElement('div');
+                numberOption.className = 'number-option';
+                numberOption.setAttribute('data-index', i);
+                
+                const number = document.createElement('div');
+                number.className = 'number';
+                
+                // La opción correcta tiene el número correcto, las otras tienen números diferentes
+                let numberValue;
+                if (i === correctNumberIndex) {
+                    numberValue = targetCount;
+                } else {
+                    // Generar un número diferente al objetivo
+                    do {
+                        numberValue = Math.floor(Math.random() * (currentLevel * 5)) + 1;
+                    } while (numberValue === targetCount || numberValue > 15);
+                }
+                
+                number.textContent = numberValue;
+                numberOption.appendChild(number);
+                numbersContainer.appendChild(numberOption);
+                
+                // Agregar evento de clic/toque
+                numberOption.addEventListener('click', handleNumberClick);
+            }
+        }
+        
+        // Manejar clic en número
+        function handleNumberClick(e) {
+            const clickedIndex = parseInt(e.currentTarget.getAttribute('data-index'));
+            checkAnswer(clickedIndex);
+        }
+        
+        // Verificar si la respuesta es correcta
+        function checkAnswer(selectedIndex) {
+            // Verificar si es correcta
+            if (selectedIndex === correctNumberIndex) {
+                feedback.textContent = '¡Correcto! 🎉 Ese es el número correcto';
+                feedback.classList.add('success');
+                feedback.classList.remove('error');
+                
+                // Efecto de celebración
+                createCelebration();
+                
+                // Efecto de pulso en el número correcto
+                const correctNumber = numbersContainer.children[correctNumberIndex];
+                correctNumber.classList.add('correct-pulse');
+                
+                // Deshabilitar opciones
+                for (let numberOption of numbersContainer.children) {
+                    numberOption.style.pointerEvents = 'none';
+                }
+            } else {
+                feedback.textContent = '¡Ups! Ese no es el número correcto. Intenta otra vez.';
+                feedback.classList.add('error');
+                feedback.classList.remove('success');
+                
+                // Efecto de shake en el número incorrecto
+                const wrongNumber = numbersContainer.children[selectedIndex];
+                wrongNumber.style.animation = 'shake 0.5s ease-in-out';
+                setTimeout(() => {
+                    wrongNumber.style.animation = '';
+                }, 500);
+            }
+        }
+        
+        // Crear efecto de celebración
+        function createCelebration() {
+            const celebrationEmojis = ['🎉', '✨', '🌟', '🎊', '💫', '❤️', '🥳'];
+            
+            for (let i = 0; i < 15; i++) {
+                const celebration = document.createElement('div');
+                celebration.className = 'celebration';
+                celebration.textContent = celebrationEmojis[Math.floor(Math.random() * celebrationEmojis.length)];
+                celebration.style.left = Math.random() * 100 + 'vw';
+                celebration.style.animationDelay = Math.random() * 1 + 's';
+                celebration.style.color = `hsl(${Math.random() * 360}, 100%, 50%)`;
+                document.body.appendChild(celebration);
+                
+                // Eliminar después de la animación
+                setTimeout(() => {
+                    celebration.remove();
+                }, 2000);
+            }
+        }
+        
+        // Actualizar la interfaz de usuario
+        function updateUI() {
+            // Actualizar botones de nivel
+            levelButtons.forEach(btn => {
+                if (parseInt(btn.dataset.level) === currentLevel) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+        }
+        
+        // Cambiar nivel
+        levelButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentLevel = parseInt(btn.dataset.level);
+                initGame();
+            });
+        });
+        
+        // Reiniciar juego
+        resetBtn.addEventListener('click', initGame);
+        
+        // Inicializar el juego al cargar
+        window.addEventListener('DOMContentLoaded', initGame);
+    </script>
+</body>
+</html>
